@@ -72,6 +72,23 @@ define([
 
     QUnit.module('API');
 
+    QUnit.test('denied comments access leaves properties usable without loading comments', function (assert) {
+        const $container = createContainer();
+        const result = testComments.init({
+            testUri: 'urn:test:restricted',
+            enabled: false,
+            $container: $container,
+            storeFactory: function () {
+                assert.ok(false, 'must not create a comments store');
+                return createStoreStub();
+            },
+            panelFactory: createPanelStub
+        });
+        assert.strictEqual(result, null, 'comments disabled');
+        assert.strictEqual($container.find('[data-tab="comments"]').length, 0, 'inaccessible tab removed');
+        assert.strictEqual($container.find('.props').prop('hidden'), false, 'properties remain usable');
+    });
+
     QUnit.test('module exposes init', function (assert) {
         assert.expect(2);
         assert.equal(typeof testComments, 'object', 'module is an object');

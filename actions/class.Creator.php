@@ -120,6 +120,7 @@ class taoQtiTest_actions_Creator extends tao_actions_CommonModule
             $guidedNavigation = $runtimeConfig['guidedNavigation'];
         }
         $this->setData('guidedNavigation', json_encode($guidedNavigation == true));
+        $this->setData('itemCommentsEnabled', $this->hasAccess('taoItems_actions_RestResourceComments', 'index'));
         $this->setData(
             'itemCommentsMentionsEnabled',
             $this->getPsrContainer()->get(TaskOrchestratorEmailService::class)->isConfigured()
