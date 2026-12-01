@@ -59,6 +59,15 @@ define([
         const $commentsPanel = $propsSection.find('[data-mode-panel="comments"]');
         const $commentsHost = $commentsPanel.find('.test-comments-content-panel');
 
+        if (options.enabled === false) {
+            $commentsTab.remove();
+            $commentsPanel.remove();
+            $modeTabs.hide();
+            $propertiesPanel.prop('hidden', false);
+            $propsSection.children('.props').prop('hidden', false);
+            return null;
+        }
+
         if (!$modeTabs.length || !$commentsHost.length) {
             return null;
         }

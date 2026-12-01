@@ -329,6 +329,7 @@ define([
                                 try {
                                     testComments.init({
                                         testUri: options.testUri,
+                                        enabled: options.itemCommentsEnabled,
                                         $container: $container,
                                         mentionsEnabled: options.itemCommentsMentionsEnabled === true
                                     });
