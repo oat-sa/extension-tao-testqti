@@ -23,6 +23,7 @@ use oat\oatbox\filesystem\Directory;
 use oat\oatbox\filesystem\File;
 use oat\oatbox\filesystem\FileSystemService;
 use oat\oatbox\reporting\Report;
+use oat\oatbox\session\SessionService;
 use oat\tao\model\featureFlag\FeatureFlagChecker;
 use oat\tao\model\featureFlag\FeatureFlagCheckerInterface;
 use oat\tao\model\IdentifierGenerator\Generator\IdentifierGeneratorInterface;
@@ -1741,6 +1742,11 @@ class taoQtiTest_models_classes_QtiTestService extends TestService
             $report->add(Report::createError(__('The selected item destination is not a valid item class.')));
 
             return false;
+        }
+
+        // Installation and CLI scripts import tests without a logged-in user: there is no user to check
+        if ($this->getServiceLocator()->get(SessionService::SERVICE_ID)->isAnonymous()) {
+            return true;
         }
 
         /** @var PermissionChecker $permissionChecker */
