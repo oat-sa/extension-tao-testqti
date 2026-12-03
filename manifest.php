@@ -123,7 +123,7 @@ return [
         ],
         [
             'grant',
-            'http://www.tao.lu/Ontologies/TAOTest.rdf#TestsManagerRole',cd
+            'http://www.tao.lu/Ontologies/TAOTest.rdf#TestsManagerRole',
             [
                 'ext' => 'taoQtiTest',
                 'mod' => 'Creator',
