@@ -107,11 +107,6 @@ return [
         ],
     ],
     'update' => Updater::class,
-    'local' => [
-        'php' => [
-            __DIR__ . '/install/local/addQTIExamples.php',
-        ],
-    ],
     'managementRole' => 'http://www.tao.lu/Ontologies/TAOTest.rdf#TaoQtiManagerRole',
     'acl' => [
         ['grant', 'http://www.tao.lu/Ontologies/TAOTest.rdf#TaoQtiManagerRole', ['ext' => 'taoQtiTest']],
