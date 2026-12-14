@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace oat\taoQtiTest\test\unit\scripts;
 
 use core_kernel_classes_Class;
-use core_kernel_classes_Property;
 use core_kernel_classes_Resource;
 use DOMDocument;
 use oat\generis\model\data\Ontology;
@@ -13,7 +12,6 @@ use oat\oatbox\filesystem\File;
 use oat\oatbox\reporting\Report;
 use oat\oatbox\service\ServiceManager;
 use oat\tao\model\TaoOntology;
-use oat\taoDeliveryRdf\model\DeliveryAssemblyService;
 use oat\taoQtiTest\scripts\cli\EnableItemLateSubmission;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -55,7 +53,6 @@ final class EnableItemLateSubmissionTest extends TestCase
     private EnableItemLateSubmission $script;
     private Ontology&MockObject $ontology;
     private core_kernel_classes_Class&MockObject $testClass;
-    private core_kernel_classes_Class&MockObject $deliveryClass;
     private QtiTestService&MockObject $qtiTestService;
 
     protected function setUp(): void
@@ -63,7 +60,6 @@ final class EnableItemLateSubmissionTest extends TestCase
         $this->script = new EnableItemLateSubmission();
         $this->ontology = $this->createMock(Ontology::class);
         $this->testClass = $this->createMock(core_kernel_classes_Class::class);
-        $this->deliveryClass = $this->createMock(core_kernel_classes_Class::class);
         $this->qtiTestService = $this->createMock(QtiTestService::class);
 
         $container = $this->createMock(ContainerInterface::class);
@@ -75,25 +71,15 @@ final class EnableItemLateSubmissionTest extends TestCase
         $serviceManager->method('getContainer')->willReturn($container);
         $this->script->setServiceLocator($serviceManager);
 
-        $this->ontology->method('getClass')->willReturnMap([
-            [TaoOntology::CLASS_URI_TEST, $this->testClass],
-            [TaoOntology::CLASS_URI_ASSEMBLED_DELIVERY, $this->deliveryClass],
-        ]);
+        $this->ontology->method('getClass')->with(TaoOntology::CLASS_URI_TEST)->willReturn($this->testClass);
     }
 
-    public function testPublishedTestsUpdateOnlyTimedItemsAndCanBeProcessedAgain(): void
+    public function testOnlyTimedItemsAreUpdatedAndTheScriptCanBeRunAgain(): void
     {
-        $published = $this->createTest('https://example.test/tao.rdf#published');
-        $draft = $this->createTest('https://example.test/tao.rdf#draft');
+        $test = $this->createTest('https://example.test/tao.rdf#test');
         $this->testClass->expects(self::exactly(2))->method('getInstances')->with(true)->willReturn([
-            $published->getUri() => $published,
-            $draft->getUri() => $draft,
+            $test->getUri() => $test,
         ]);
-        $originProperty = $this->configureDeliveryOrigins();
-        $this->deliveryClass->expects(self::exactly(2))
-            ->method('getInstancesPropertyValues')
-            ->with($originProperty, [], ['recursive' => true, 'like' => false, 'distinct' => true])
-            ->willReturn([$published, $published]);
 
         $storedXml = self::SOURCE;
         $file = $this->createMock(File::class);
@@ -107,10 +93,10 @@ final class EnableItemLateSubmissionTest extends TestCase
             }
         );
         $this->qtiTestService->expects(self::exactly(2))
-            ->method('getExistingQtiTestFile')->with($published)->willReturn($file);
+            ->method('getExistingQtiTestFile')->with($test)->willReturn($file);
 
-        $this->expectOutputString(str_repeat(sprintf("[1/1] Processing test %s\n", $published->getUri()), 2));
-        $report = ($this->script)(['--published-only']);
+        $this->expectOutputString(str_repeat(sprintf("[1/1] Processing test %s\n", $test->getUri()), 2));
+        $report = ($this->script)([]);
         self::assertStringContainsString('Updated 2 item reference(s) in 1 test(s)', $report->getMessage());
         [$testReport] = $report->getChildren();
         self::assertSame(
@@ -125,34 +111,35 @@ final class EnableItemLateSubmissionTest extends TestCase
         ));
         self::assertSame($expected->saveXML(), $storedXml);
 
-        $report = ($this->script)(['--published-only']);
+        $report = ($this->script)([]);
         self::assertStringContainsString('Updated 0 item reference(s)', $report->getMessage());
         self::assertFalse($report->hasChildren());
     }
 
-    public function testDryRunPreviewsOnlyPublishedTestsWithoutWriting(): void
+    public function testDryRunPreviewsAllTestsWithoutWriting(): void
     {
-        $published = $this->createTest('https://example.test/tao.rdf#published');
-        $draft = $this->createTest('https://example.test/tao.rdf#draft');
-        $this->testClass->method('getInstances')->willReturn([
-            $published->getUri() => $published,
-            $draft->getUri() => $draft,
+        $first = $this->createTest('https://example.test/tao.rdf#first');
+        $second = $this->createTest('https://example.test/tao.rdf#second');
+        $this->testClass->expects(self::once())->method('getInstances')->with(true)->willReturn([
+            $first->getUri() => $first,
+            $second->getUri() => $second,
         ]);
-        $originProperty = $this->configureDeliveryOrigins();
-        $this->deliveryClass->expects(self::once())
-            ->method('getInstancesPropertyValues')
-            ->with($originProperty, [], ['recursive' => true, 'like' => false, 'distinct' => true])
-            ->willReturn([$published]);
 
         $file = $this->createMock(File::class);
-        $file->expects(self::once())->method('read')->willReturn(self::SOURCE);
+        $file->expects(self::exactly(2))->method('read')->willReturn(self::SOURCE);
         $file->expects(self::never())->method('update');
-        $this->qtiTestService->expects(self::once())->method('getExistingQtiTestFile')->with($published)
-            ->willReturn($file);
+        $this->qtiTestService->method('getExistingQtiTestFile')->willReturnMap([
+            [$first, $file],
+            [$second, $file],
+        ]);
 
-        $this->expectOutputString(sprintf("[Dry run] [1/1] Processing test %s\n", $published->getUri()));
-        $report = ($this->script)(['--published-only', '--dry-run']);
-        self::assertStringContainsString('Would update 2 item reference(s) in 1 test(s)', $report->getMessage());
+        $this->expectOutputString(sprintf(
+            "[Dry run] [1/2] Processing test %s\n[Dry run] [2/2] Processing test %s\n",
+            $first->getUri(),
+            $second->getUri()
+        ));
+        $report = ($this->script)(['--dry-run']);
+        self::assertStringContainsString('Would update 4 item reference(s) in 2 test(s)', $report->getMessage());
         self::assertFalse($report->contains(Report::TYPE_SUCCESS));
         [$testReport] = $report->getChildren();
         self::assertSame(
@@ -161,38 +148,39 @@ final class EnableItemLateSubmissionTest extends TestCase
         );
     }
 
-    public function testSingleUnpublishedTestIsSkippedWhenBothOptionsAreUsed(): void
+    public function testRemovedPublicationOptionCannotStartBulkUpdate(): void
     {
-        $test = $this->createTest(LOCAL_NAMESPACE . '#single');
         $this->testClass->expects(self::never())->method('getInstances');
-        $this->ontology->expects(self::once())->method('getResource')->with($test->getUri())->willReturn($test);
-        $originProperty = $this->configureDeliveryOrigins();
-        $this->deliveryClass->expects(self::once())->method('getInstancesPropertyValues')->with(
-            $originProperty,
-            [DeliveryAssemblyService::PROPERTY_ORIGIN => $test->getUri()],
-            ['recursive' => true, 'like' => false, 'distinct' => true]
-        )->willReturn([]);
         $this->qtiTestService->expects(self::never())->method('getExistingQtiTestFile');
 
-        $report = ($this->script)(['--test-id', 'single', '--published-only']);
-        self::assertSame('No tests matched the requested scope.', $report->getMessage());
+        $report = ($this->script)(['--published-only']);
+        self::assertSame(Report::TYPE_ERROR, $report->getType());
+        self::assertStringContainsString('The "--published-only" option does not exist', $report->getMessage());
     }
 
-    public function testSingleTestByUriCanBeUpdatedWithoutADelivery(): void
+    /** @dataProvider provideTestIds */
+    public function testSingleTestCanBeUpdatedById(string $testId, string $testUri): void
     {
-        $test = $this->createTest('https://example.test/tao.rdf#single');
+        $test = $this->createTest($testUri);
         $this->testClass->expects(self::never())->method('getInstances');
-        $this->deliveryClass->expects(self::never())->method('getInstancesPropertyValues');
-        $this->ontology->expects(self::once())->method('getResource')->with($test->getUri())->willReturn($test);
+        $this->ontology->expects(self::once())->method('getResource')->with($testUri)->willReturn($test);
         $file = $this->createMock(File::class);
         $file->method('read')->willReturn(self::SOURCE);
         $file->expects(self::once())->method('update')->willReturn(true);
         $this->qtiTestService->expects(self::once())->method('getExistingQtiTestFile')->with($test)->willReturn($file);
 
         $this->expectOutputString(sprintf("[1/1] Processing test %s\n", $test->getUri()));
-        $report = ($this->script)(['--test-id=' . $test->getUri()]);
+        $report = ($this->script)(['--test-id=' . $testId]);
         self::assertStringContainsString('Updated 2 item reference(s) in 1 test(s)', $report->getMessage());
         self::assertTrue($report->contains(Report::TYPE_SUCCESS));
+    }
+
+    public static function provideTestIds(): array
+    {
+        return [
+            'resource URI' => ['https://example.test/tao.rdf#single', 'https://example.test/tao.rdf#single'],
+            'local ID' => ['single', LOCAL_NAMESPACE . '#single'],
+        ];
     }
 
     public function testWriteFailureReportsEveryAffectedItemAndContinuesToNextTest(): void
@@ -237,19 +225,9 @@ final class EnableItemLateSubmissionTest extends TestCase
         $this->testClass->expects(self::never())->method('getInstances');
         $this->qtiTestService->expects(self::never())->method('getExistingQtiTestFile');
 
-        $report = ($this->script)(['--test-id', '--published-only']);
+        $report = ($this->script)(['--test-id', '--dry-run']);
         self::assertSame(Report::TYPE_ERROR, $report->getType());
         self::assertStringContainsString('The "--test-id" option requires a value', $report->getMessage());
-    }
-
-    private function configureDeliveryOrigins(): core_kernel_classes_Property
-    {
-        $originProperty = $this->createMock(core_kernel_classes_Property::class);
-        $this->ontology->method('getProperty')->with(DeliveryAssemblyService::PROPERTY_ORIGIN)->willReturn(
-            $originProperty
-        );
-        $this->deliveryClass->method('exists')->willReturn(true);
-        return $originProperty;
     }
 
     private function createTest(string $uri): core_kernel_classes_Resource

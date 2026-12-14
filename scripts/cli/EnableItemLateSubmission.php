@@ -26,7 +26,6 @@ use oat\generis\model\data\Ontology;
 use oat\oatbox\extension\AbstractAction;
 use oat\oatbox\reporting\Report;
 use oat\tao\model\TaoOntology;
-use oat\taoDeliveryRdf\model\DeliveryAssemblyService;
 use oat\taoQtiTest\models\test\ItemLateSubmissionUpdater;
 use RuntimeException;
 use Symfony\Component\Console\Input\ArgvInput;
@@ -43,7 +42,6 @@ final class EnableItemLateSubmission extends AbstractAction
         try {
             $input = new ArgvInput(array_merge([self::class], $params), new InputDefinition([
                 new InputOption('test-id', null, InputOption::VALUE_REQUIRED),
-                new InputOption('published-only', null, InputOption::VALUE_NONE),
                 new InputOption('dry-run', null, InputOption::VALUE_NONE),
                 new InputOption('help', 'h', InputOption::VALUE_NONE),
             ]));
@@ -51,20 +49,16 @@ final class EnableItemLateSubmission extends AbstractAction
             if ($input->getOption('help')) {
                 return Report::createInfo(
                     "Enable late submission for item-level timers in QTI tests.\n"
-                    . "Usage: php index.php '" . self::class . "' [--test-id ID] [--published-only] [--dry-run]\n"
+                    . "Usage: php index.php '" . self::class . "' [--test-id ID] [--dry-run]\n"
+                    . "  Scans all tests by default.\n"
                     . "  --test-id ID       Process one test by its TAO resource URI or local ID.\n"
-                    . "  --published-only   Process only tests linked to an existing delivery.\n"
                     . "  --dry-run          Preview which item references would be updated."
                 );
             }
 
             $dryRun = $input->getOption('dry-run');
             $container = $this->getServiceManager()->getContainer();
-            $tests = $this->findTests(
-                $container->get(Ontology::SERVICE_ID),
-                $input->getOption('test-id'),
-                $input->getOption('published-only')
-            );
+            $tests = $this->findTests($container->get(Ontology::SERVICE_ID), $input->getOption('test-id'));
             if ($tests === []) {
                 return Report::createInfo(
                     ($dryRun ? 'Dry run. ' : '') . 'No tests matched the requested scope.'
@@ -129,44 +123,20 @@ final class EnableItemLateSubmission extends AbstractAction
     }
 
     /** @return array<string, core_kernel_classes_Resource> */
-    private function findTests(Ontology $ontology, ?string $testId, bool $publishedOnly): array
+    private function findTests(Ontology $ontology, ?string $testId): array
     {
         $testClass = $ontology->getClass(TaoOntology::CLASS_URI_TEST);
-        $testUri = $testId === null ? null : $this->normalizeTestId($testId);
-        if ($testUri === null) {
-            $tests = $testClass->getInstances(true);
-        } else {
-            $test = $ontology->getResource($testUri);
-            if (!$test->exists() || !$test->isInstanceOf($testClass)) {
-                throw new RuntimeException(sprintf('Test %s was not found.', $testUri));
-            }
-
-            $tests = [$testUri => $test];
+        if ($testId === null) {
+            return $testClass->getInstances(true);
         }
 
-        if (!$publishedOnly || $tests === []) {
-            return $tests;
+        $testUri = $this->normalizeTestId($testId);
+        $test = $ontology->getResource($testUri);
+        if (!$test->exists() || !$test->isInstanceOf($testClass)) {
+            throw new RuntimeException(sprintf('Test %s was not found.', $testUri));
         }
 
-        $deliveryClass = $ontology->getClass(TaoOntology::CLASS_URI_ASSEMBLED_DELIVERY);
-        if (!$deliveryClass->exists()) {
-            throw new RuntimeException('The TAO delivery class is required to identify published tests.');
-        }
-
-        $publishedTests = [];
-        $originProperty = DeliveryAssemblyService::PROPERTY_ORIGIN;
-        $origins = $deliveryClass->getInstancesPropertyValues(
-            $ontology->getProperty($originProperty),
-            $testUri === null ? [] : [$originProperty => $testUri],
-            ['recursive' => true, 'like' => false, 'distinct' => true]
-        );
-        foreach ($origins as $origin) {
-            if ($origin instanceof core_kernel_classes_Resource) {
-                $publishedTests[$origin->getUri()] = true;
-            }
-        }
-
-        return array_intersect_key($tests, $publishedTests);
+        return [$testUri => $test];
     }
 
     private function normalizeTestId(string $testId): string

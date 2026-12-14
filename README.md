@@ -53,15 +53,13 @@ return new oat\taoQtiTest\models\classes\eventHandler\ResultTransmissionEventHan
 
 ## Enable late submission for timed items
 
-From the TAO installation root, preview the item references in tests linked to an existing delivery.
+From the TAO installation root, preview changes across all tests.
 
 ```bash
-php index.php 'oat\taoQtiTest\scripts\cli\EnableItemLateSubmission' --published-only --dry-run
+php index.php 'oat\taoQtiTest\scripts\cli\EnableItemLateSubmission' --dry-run
 ```
 
-Remove `--dry-run` to apply the updates. Add `--test-id 'TEST_URI_OR_LOCAL_ID'` to target a single test. Using
-`--test-id` with `--published-only` requires the selected test to have an existing delivery. Without either scope
-option, the command scans all tests.
+Add `--test-id 'TEST_URI_OR_LOCAL_ID'` to target a single test. Remove `--dry-run` to apply the updates.
 
 The command enables **Late submission allowed** for item references with a positive minimum or maximum duration. It
 reports progress, updated item references, and any test or item errors. Each test is saved only when a checkbox needs
