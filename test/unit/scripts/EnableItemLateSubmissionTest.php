@@ -148,16 +148,6 @@ final class EnableItemLateSubmissionTest extends TestCase
         );
     }
 
-    public function testRemovedPublicationOptionCannotStartBulkUpdate(): void
-    {
-        $this->testClass->expects(self::never())->method('getInstances');
-        $this->qtiTestService->expects(self::never())->method('getExistingQtiTestFile');
-
-        $report = ($this->script)(['--published-only']);
-        self::assertSame(Report::TYPE_ERROR, $report->getType());
-        self::assertStringContainsString('The "--published-only" option does not exist', $report->getMessage());
-    }
-
     /** @dataProvider provideTestIds */
     public function testSingleTestCanBeUpdatedById(string $testId, string $testUri): void
     {

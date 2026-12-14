@@ -59,7 +59,11 @@ From the TAO installation root, preview changes across all tests.
 php index.php 'oat\taoQtiTest\scripts\cli\EnableItemLateSubmission' --dry-run
 ```
 
-Add `--test-id 'TEST_URI_OR_LOCAL_ID'` to target a single test. Remove `--dry-run` to apply the updates.
+Add `--test-id 'TEST_URI_OR_LOCAL_ID'` to target a single test.
+
+Run live updates during a maintenance window with all other writes to QTI test definitions paused, including
+authoring saves, imports, and scheduled jobs. Run one instance of the command at a time. Remove `--dry-run` to
+apply the updates.
 
 The command enables **Late submission allowed** for item references with a positive minimum or maximum duration. It
 reports progress, updated item references, and any test or item errors. Each test is saved only when a checkbox needs
