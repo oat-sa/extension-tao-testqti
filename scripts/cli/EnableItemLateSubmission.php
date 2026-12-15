@@ -48,7 +48,7 @@ final class EnableItemLateSubmission extends AbstractAction
 
             if ($input->getOption('help')) {
                 return Report::createInfo(
-                    "Enable late submission for section and item timers in QTI tests.\n"
+                    "Enable late submission for test, section, and item timers in QTI tests.\n"
                     . "Usage: php index.php '" . self::class . "' [--test-id ID] [--dry-run]\n"
                     . "  Scans all tests by default.\n"
                     . "  --test-id ID       Process one test by its TAO resource URI or local ID.\n"

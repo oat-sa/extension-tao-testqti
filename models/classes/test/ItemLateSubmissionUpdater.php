@@ -102,7 +102,7 @@ final class ItemLateSubmissionUpdater
 
         $timeLimits = $xpath->query(
             sprintf(
-                '/%1$sassessmentTest/%1$stestPart//%1$stimeLimits'
+                '/%1$sassessmentTest/%1$stimeLimits | /%1$sassessmentTest/%1$stestPart//%1$stimeLimits'
                 . '[parent::%1$sassessmentSection or parent::%1$sassessmentItemRef]',
                 $prefix
             ),
@@ -131,14 +131,15 @@ final class ItemLateSubmissionUpdater
             $owner = $limits->parentNode;
             $identifier = $owner->getAttribute('identifier');
             $limits->setAttribute('allowLateSubmission', 'true');
-            if ($owner->localName === 'assessmentSection') {
-                $updatedTimers[] = sprintf('section %s', $identifier);
+            if ($owner->localName === 'assessmentItemRef') {
+                $updatedTimers[] = sprintf('item %s (%s)', $identifier, $owner->getAttribute('href'));
+                $affectedItems[$owner->getNodePath()] = true;
+            } else {
+                $scope = $owner->localName === 'assessmentTest' ? 'test' : 'section';
+                $updatedTimers[] = sprintf('%s %s', $scope, $identifier);
                 foreach ($owner->getElementsByTagNameNS($namespace ?? '', 'assessmentItemRef') as $item) {
                     $affectedItems[$item->getNodePath()] = true;
                 }
-            } else {
-                $updatedTimers[] = sprintf('item %s (%s)', $identifier, $owner->getAttribute('href'));
-                $affectedItems[$owner->getNodePath()] = true;
             }
         }
 

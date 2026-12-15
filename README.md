@@ -65,11 +65,11 @@ Run live updates during a maintenance window with all other writes to QTI test d
 authoring saves, imports, and scheduled jobs. Run one instance of the command at a time. Remove `--dry-run` to
 apply the updates.
 
-The command enables **Late submission allowed** for section and item timers with a positive minimum or maximum duration.
-It reports progress, updated timers, the number of item references affected, and any errors. An updated section timer
-counts all item references in that section, including nested sections. Each reference counts once per test, even when
-both its section timer and its own timer change. Each test is saved only when a checkbox needs to change, so the
-command can be rerun after fixing a reported error.
+The command enables **Late submission allowed** for test, section, and item timers with a positive minimum or maximum
+duration. It reports progress, updated timers, the number of item references affected, and any errors. Test and section
+timers count all item references within their scope, including nested sections. Each reference counts once per test
+across overlapping timers. Each test is saved only when a checkbox needs to change, so the command can be rerun
+after fixing a reported error.
 
 Republish the updated tests into delivery manually to apply the setting to deliveries.
 
