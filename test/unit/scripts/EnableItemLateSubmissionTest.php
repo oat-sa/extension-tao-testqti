@@ -46,6 +46,9 @@ final class EnableItemLateSubmissionTest extends TestCase
                 <assessmentItemRef identifier="untimed" href="items/untimed.xml"/>
               </assessmentSection>
             </assessmentSection>
+            <assessmentSection identifier="untimed-section" title="Untimed" visible="true">
+              <assessmentItemRef identifier="outside" href="items/shared.xml"/>
+            </assessmentSection>
           </testPart>
         </assessmentTest>
         XML;
@@ -74,7 +77,7 @@ final class EnableItemLateSubmissionTest extends TestCase
         $this->ontology->method('getClass')->with(TaoOntology::CLASS_URI_TEST)->willReturn($this->testClass);
     }
 
-    public function testOnlyTimedItemsAreUpdatedAndTheScriptCanBeRunAgain(): void
+    public function testOnlySectionAndItemTimersAreUpdatedAndTheScriptCanBeRunAgain(): void
     {
         $test = $this->createTest('https://example.test/tao.rdf#test');
         $this->testClass->expects(self::exactly(2))->method('getInstances')->with(true)->willReturn([
@@ -97,22 +100,33 @@ final class EnableItemLateSubmissionTest extends TestCase
 
         $this->expectOutputString(str_repeat(sprintf("[1/1] Processing test %s\n", $test->getUri()), 2));
         $report = ($this->script)([]);
-        self::assertStringContainsString('Updated 2 item reference(s) in 1 test(s)', $report->getMessage());
+        self::assertStringContainsString(
+            'Updated 3 timer(s) affecting 5 item reference(s) in 1 test(s)',
+            $report->getMessage()
+        );
         [$testReport] = $report->getChildren();
         self::assertSame(
-            ['Updated item max (items/shared.xml).', 'Updated item min (items/shared.xml).'],
+            [
+                'Updated section section.',
+                'Updated item max (items/shared.xml).',
+                'Updated item min (items/shared.xml).',
+            ],
             array_map(static fn (Report $item): string => $item->getMessage(), $testReport->getChildren())
         );
         $expected = new DOMDocument();
         $expected->loadXML(str_replace(
-            ['maxTime="12.5" allowLateSubmission="false"', 'minTime="3"'],
-            ['maxTime="12.5" allowLateSubmission="true"', 'minTime="3" allowLateSubmission="true"'],
+            ['maxTime="60" allowLateSubmission="false"', 'maxTime="12.5" allowLateSubmission="false"', 'minTime="3"'],
+            [
+                'maxTime="60" allowLateSubmission="true"',
+                'maxTime="12.5" allowLateSubmission="true"',
+                'minTime="3" allowLateSubmission="true"',
+            ],
             self::SOURCE
         ));
         self::assertSame($expected->saveXML(), $storedXml);
 
         $report = ($this->script)([]);
-        self::assertStringContainsString('Updated 0 item reference(s)', $report->getMessage());
+        self::assertStringContainsString('Updated 0 timer(s) affecting 0 item reference(s)', $report->getMessage());
         self::assertFalse($report->hasChildren());
     }
 
@@ -139,11 +153,18 @@ final class EnableItemLateSubmissionTest extends TestCase
             $second->getUri()
         ));
         $report = ($this->script)(['--dry-run']);
-        self::assertStringContainsString('Would update 4 item reference(s) in 2 test(s)', $report->getMessage());
+        self::assertStringContainsString(
+            'Would update 6 timer(s) affecting 10 item reference(s) in 2 test(s)',
+            $report->getMessage()
+        );
         self::assertFalse($report->contains(Report::TYPE_SUCCESS));
         [$testReport] = $report->getChildren();
         self::assertSame(
-            ['Would update item max (items/shared.xml).', 'Would update item min (items/shared.xml).'],
+            [
+                'Would update section section.',
+                'Would update item max (items/shared.xml).',
+                'Would update item min (items/shared.xml).',
+            ],
             array_map(static fn (Report $item): string => $item->getMessage(), $testReport->getChildren())
         );
     }
@@ -161,7 +182,10 @@ final class EnableItemLateSubmissionTest extends TestCase
 
         $this->expectOutputString(sprintf("[1/1] Processing test %s\n", $test->getUri()));
         $report = ($this->script)(['--test-id=' . $testId]);
-        self::assertStringContainsString('Updated 2 item reference(s) in 1 test(s)', $report->getMessage());
+        self::assertStringContainsString(
+            'Updated 3 timer(s) affecting 5 item reference(s) in 1 test(s)',
+            $report->getMessage()
+        );
         self::assertTrue($report->contains(Report::TYPE_SUCCESS));
     }
 
@@ -199,10 +223,15 @@ final class EnableItemLateSubmissionTest extends TestCase
         ));
         $report = ($this->script)([]);
         self::assertSame(Report::TYPE_ERROR, $report->getType());
-        self::assertStringContainsString('Updated 2 item reference(s) in 1 test(s)', $report->getMessage());
+        self::assertStringContainsString(
+            'Updated 3 timer(s) affecting 5 item reference(s) in 1 test(s)',
+            $report->getMessage()
+        );
         [$failedTest, $savedTest] = $report->getChildren();
-        self::assertCount(2, $failedTest->getChildren());
-        [$maxError, $minError] = $failedTest->getChildren();
+        self::assertCount(3, $failedTest->getChildren());
+        [$sectionError, $maxError, $minError] = $failedTest->getChildren();
+        self::assertSame(Report::TYPE_ERROR, $sectionError->getType());
+        self::assertStringContainsString('Could not update section section', $sectionError->getMessage());
         self::assertSame(Report::TYPE_ERROR, $maxError->getType());
         self::assertStringContainsString('Could not update item max (items/shared.xml)', $maxError->getMessage());
         self::assertSame(Report::TYPE_ERROR, $minError->getType());

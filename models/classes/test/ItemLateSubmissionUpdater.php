@@ -36,7 +36,8 @@ final class ItemLateSubmissionUpdater
     {
     }
 
-    public function update(core_kernel_classes_Resource $test, Report $report, bool $dryRun = false): int
+    /** @return array{timers: int, items: int} */
+    public function update(core_kernel_classes_Resource $test, Report $report, bool $dryRun = false): array
     {
         $file = $this->qtiTestService->getExistingQtiTestFile($test);
         $source = $file->read();
@@ -49,16 +50,17 @@ final class ItemLateSubmissionUpdater
             throw new RuntimeException('Unable to read the QTI test definition.');
         }
 
-        $itemsToUpdate = $this->enableLateSubmission($document);
-        if ($itemsToUpdate === []) {
-            return 0;
+        [$timersToUpdate, $affectedItems] = $this->enableLateSubmission($document);
+        if ($timersToUpdate === []) {
+            return ['timers' => 0, 'items' => 0];
         }
 
+        $counts = ['timers' => count($timersToUpdate), 'items' => $affectedItems];
         if ($dryRun) {
-            foreach ($itemsToUpdate as $item) {
-                $report->add(Report::createInfo(sprintf('Would update item %s.', $item)));
+            foreach ($timersToUpdate as $timer) {
+                $report->add(Report::createInfo(sprintf('Would update %s.', $timer)));
             }
-            return count($itemsToUpdate);
+            return $counts;
         }
 
         try {
@@ -70,24 +72,24 @@ final class ItemLateSubmissionUpdater
                 throw new RuntimeException('Unable to save the QTI test definition.');
             }
         } catch (Throwable $exception) {
-            foreach ($itemsToUpdate as $item) {
+            foreach ($timersToUpdate as $timer) {
                 $report->add(Report::createError(sprintf(
-                    'Could not update item %s. %s',
-                    $item,
+                    'Could not update %s. %s',
+                    $timer,
                     $exception->getMessage()
                 )));
             }
-            return 0;
+            return ['timers' => 0, 'items' => 0];
         }
 
-        foreach ($itemsToUpdate as $item) {
-            $report->add(Report::createSuccess(sprintf('Updated item %s.', $item)));
+        foreach ($timersToUpdate as $timer) {
+            $report->add(Report::createSuccess(sprintf('Updated %s.', $timer)));
         }
 
-        return count($itemsToUpdate);
+        return $counts;
     }
 
-    /** @return list<string> */
+    /** @return array{list<string>, int} */
     private function enableLateSubmission(DOMDocument $document): array
     {
         $xpath = new DOMXPath($document);
@@ -100,13 +102,15 @@ final class ItemLateSubmissionUpdater
 
         $timeLimits = $xpath->query(
             sprintf(
-                '/%1$sassessmentTest/%1$stestPart/%1$sassessmentSection//%1$sassessmentItemRef/%1$stimeLimits',
+                '/%1$sassessmentTest/%1$stestPart//%1$stimeLimits'
+                . '[parent::%1$sassessmentSection or parent::%1$sassessmentItemRef]',
                 $prefix
             ),
             $document->documentElement,
             false
         );
-        $updatedItems = [];
+        $updatedTimers = [];
+        $affectedItems = [];
 
         /** @var DOMElement $limits */
         foreach ($timeLimits as $limits) {
@@ -123,12 +127,21 @@ final class ItemLateSubmissionUpdater
                 continue;
             }
 
-            /** @var DOMElement $itemRef */
-            $itemRef = $limits->parentNode;
+            /** @var DOMElement $owner */
+            $owner = $limits->parentNode;
+            $identifier = $owner->getAttribute('identifier');
             $limits->setAttribute('allowLateSubmission', 'true');
-            $updatedItems[] = sprintf('%s (%s)', $itemRef->getAttribute('identifier'), $itemRef->getAttribute('href'));
+            if ($owner->localName === 'assessmentSection') {
+                $updatedTimers[] = sprintf('section %s', $identifier);
+                foreach ($owner->getElementsByTagNameNS($namespace ?? '', 'assessmentItemRef') as $item) {
+                    $affectedItems[$item->getNodePath()] = true;
+                }
+            } else {
+                $updatedTimers[] = sprintf('item %s (%s)', $identifier, $owner->getAttribute('href'));
+                $affectedItems[$owner->getNodePath()] = true;
+            }
         }
 
-        return $updatedItems;
+        return [$updatedTimers, count($affectedItems)];
     }
 }

@@ -48,11 +48,11 @@ final class EnableItemLateSubmission extends AbstractAction
 
             if ($input->getOption('help')) {
                 return Report::createInfo(
-                    "Enable late submission for item-level timers in QTI tests.\n"
+                    "Enable late submission for section and item timers in QTI tests.\n"
                     . "Usage: php index.php '" . self::class . "' [--test-id ID] [--dry-run]\n"
                     . "  Scans all tests by default.\n"
                     . "  --test-id ID       Process one test by its TAO resource URI or local ID.\n"
-                    . "  --dry-run          Preview which item references would be updated."
+                    . "  --dry-run          Preview which timers would be updated."
                 );
             }
 
@@ -74,6 +74,7 @@ final class EnableItemLateSubmission extends AbstractAction
         $processed = 0;
         $failedTests = 0;
         $affectedTests = 0;
+        $affectedTimers = 0;
         $affectedItems = 0;
 
         foreach ($tests as $test) {
@@ -88,12 +89,13 @@ final class EnableItemLateSubmission extends AbstractAction
             $testReport = Report::createInfo(sprintf('Test %s', $testUri));
 
             try {
-                $affectedCount = $updater->update($test, $testReport, $dryRun);
-                $affectedItems += $affectedCount;
-                $affectedTests += (int) ($affectedCount > 0);
+                $counts = $updater->update($test, $testReport, $dryRun);
+                $affectedTimers += $counts['timers'];
+                $affectedItems += $counts['items'];
+                $affectedTests += (int) ($counts['timers'] > 0);
             } catch (Throwable $exception) {
                 $testReport->add(Report::createError(sprintf(
-                    'Could not inspect the items. %s',
+                    'Could not inspect the timers. %s',
                     $exception->getMessage()
                 )));
             }
@@ -111,9 +113,12 @@ final class EnableItemLateSubmission extends AbstractAction
         }
         $report->setMessage(sprintf(
             $dryRun
-                ? 'Dry run. Scanned %d test(s). Would update %d item reference(s) in %d test(s). %d test(s) had errors.'
-                : 'Processed %d test(s). Updated %d item reference(s) in %d test(s). %d test(s) had errors.',
+                ? 'Dry run. Scanned %d test(s). Would update %d timer(s) affecting %d item reference(s) in %d test(s).'
+                    . ' %d test(s) had errors.'
+                : 'Processed %d test(s). Updated %d timer(s) affecting %d item reference(s) in %d test(s).'
+                    . ' %d test(s) had errors.',
             $totalTests,
+            $affectedTimers,
             $affectedItems,
             $affectedTests,
             $failedTests
