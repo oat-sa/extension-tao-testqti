@@ -77,7 +77,7 @@ final class EnableItemLateSubmissionTest extends TestCase
         $this->ontology->method('getClass')->with(TaoOntology::CLASS_URI_TEST)->willReturn($this->testClass);
     }
 
-    public function testTestSectionAndItemTimersAreUpdatedAndTheScriptCanBeRunAgain(): void
+    public function testTimersAtEveryLevelAreUpdatedAndTheScriptCanBeRunAgain(): void
     {
         $test = $this->createTest('https://example.test/tao.rdf#test');
         $this->testClass->expects(self::exactly(2))->method('getInstances')->with(true)->willReturn([
@@ -101,13 +101,14 @@ final class EnableItemLateSubmissionTest extends TestCase
         $this->expectOutputString(str_repeat(sprintf("[1/1] Processing test %s\n", $test->getUri()), 2));
         $report = ($this->script)([]);
         self::assertStringContainsString(
-            'Updated 4 timer(s) affecting 6 item reference(s) in 1 test(s)',
+            'Updated 5 timer(s) affecting 6 item reference(s) in 1 test(s)',
             $report->getMessage()
         );
         [$testReport] = $report->getChildren();
         self::assertSame(
             [
                 'Updated test test.',
+                'Updated test part part.',
                 'Updated section section.',
                 'Updated item max (items/shared.xml).',
                 'Updated item min (items/shared.xml).',
@@ -118,12 +119,14 @@ final class EnableItemLateSubmissionTest extends TestCase
         $expected->loadXML(str_replace(
             [
                 'maxTime="120" allowLateSubmission="false"',
+                'maxTime="90" allowLateSubmission="false"',
                 'maxTime="60" allowLateSubmission="false"',
                 'maxTime="12.5" allowLateSubmission="false"',
                 'minTime="3"',
             ],
             [
                 'maxTime="120" allowLateSubmission="true"',
+                'maxTime="90" allowLateSubmission="true"',
                 'maxTime="60" allowLateSubmission="true"',
                 'maxTime="12.5" allowLateSubmission="true"',
                 'minTime="3" allowLateSubmission="true"',
@@ -161,7 +164,7 @@ final class EnableItemLateSubmissionTest extends TestCase
         ));
         $report = ($this->script)(['--dry-run']);
         self::assertStringContainsString(
-            'Would update 8 timer(s) affecting 12 item reference(s) in 2 test(s)',
+            'Would update 10 timer(s) affecting 12 item reference(s) in 2 test(s)',
             $report->getMessage()
         );
         self::assertFalse($report->contains(Report::TYPE_SUCCESS));
@@ -169,6 +172,7 @@ final class EnableItemLateSubmissionTest extends TestCase
         self::assertSame(
             [
                 'Would update test test.',
+                'Would update test part part.',
                 'Would update section section.',
                 'Would update item max (items/shared.xml).',
                 'Would update item min (items/shared.xml).',
@@ -191,7 +195,7 @@ final class EnableItemLateSubmissionTest extends TestCase
         $this->expectOutputString(sprintf("[1/1] Processing test %s\n", $test->getUri()));
         $report = ($this->script)(['--test-id=' . $testId]);
         self::assertStringContainsString(
-            'Updated 4 timer(s) affecting 6 item reference(s) in 1 test(s)',
+            'Updated 5 timer(s) affecting 6 item reference(s) in 1 test(s)',
             $report->getMessage()
         );
         self::assertTrue($report->contains(Report::TYPE_SUCCESS));
@@ -232,14 +236,16 @@ final class EnableItemLateSubmissionTest extends TestCase
         $report = ($this->script)([]);
         self::assertSame(Report::TYPE_ERROR, $report->getType());
         self::assertStringContainsString(
-            'Updated 4 timer(s) affecting 6 item reference(s) in 1 test(s)',
+            'Updated 5 timer(s) affecting 6 item reference(s) in 1 test(s)',
             $report->getMessage()
         );
         [$failedTest, $savedTest] = $report->getChildren();
-        self::assertCount(4, $failedTest->getChildren());
-        [$testError, $sectionError, $maxError, $minError] = $failedTest->getChildren();
+        self::assertCount(5, $failedTest->getChildren());
+        [$testError, $partError, $sectionError, $maxError, $minError] = $failedTest->getChildren();
         self::assertSame(Report::TYPE_ERROR, $testError->getType());
         self::assertStringContainsString('Could not update test test', $testError->getMessage());
+        self::assertSame(Report::TYPE_ERROR, $partError->getType());
+        self::assertStringContainsString('Could not update test part part', $partError->getMessage());
         self::assertSame(Report::TYPE_ERROR, $sectionError->getType());
         self::assertStringContainsString('Could not update section section', $sectionError->getMessage());
         self::assertSame(Report::TYPE_ERROR, $maxError->getType());
