@@ -1,0 +1,32 @@
+name: Backport from PR
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [closed]
+    branches:
+      - 'backport/**'
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  backport-from-comment:
+    if: |
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/backport ')
+    uses: oat-sa/extension-release-action/.github/workflows/reuse-backport-from-comment.yaml@v1.6.0
+    secrets: inherit
+  backport-release:
+    if: |
+      github.event_name == 'pull_request_target' &&
+      github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'tmp-backport-pr-')
+    uses: oat-sa/extension-release-action/.github/workflows/reuse-backport-release-on-merge.yaml@v1.6.0
+    with:
+      RELEASE_REF: ${{ github.event.pull_request.base.ref }}
+      VERSION_PREFIX: v
+      TAO_EXTENSION_NAME: taoQtiTest
+      SLACK_NOTIFICATION: true
+    secrets: inherit
