@@ -140,7 +140,8 @@ requirejs.config({
             testScales: <?=get_data('testScales')?>,
             labels : <?=get_data('labels')?>,
             guidedNavigation : <?=get_data('guidedNavigation')?>,
-            itemCommentsEnabled : <?= get_data('itemCommentsEnabled') ? 'true' : 'false' ?>
+            itemCommentsEnabled : <?= get_data('itemCommentsEnabled') ? 'true' : 'false' ?>,
+            itemCommentsMentionsEnabled : <?= get_data('itemCommentsMentionsEnabled') ? 'true' : 'false' ?>
        }
     }
 });
