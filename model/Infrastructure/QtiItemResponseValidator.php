@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace oat\taoQtiTest\model\Infrastructure;
 
 use oat\taoQtiTest\models\runner\QtiRunnerEmptyResponsesException;
+use qtism\data\SubmissionMode;
 use qtism\runtime\common\State;
 use qtism\runtime\tests\AssessmentItemSessionException;
 use qtism\runtime\tests\AssessmentTestSession;
@@ -33,9 +34,10 @@ class QtiItemResponseValidator
     /**
      * @param AssessmentTestSession $testSession
      * @param State $responses
+     * @return bool Whether the item session ran the QTI constraint check.
      * @throws AssessmentItemSessionException
      */
-    public function validate(AssessmentTestSession $testSession, State $responses): void
+    public function validate(AssessmentTestSession $testSession, State $responses): bool
     {
         $itemSession       = $testSession->getCurrentAssessmentItemSession();
         $item              = $itemSession->getAssessmentItem();
@@ -61,7 +63,7 @@ class QtiItemResponseValidator
 
         // 1) Skip allowed & nothing answered & no forced validation
         if ($allowSkip && $nullOnly && ! $validateRequired) {
-            return;
+            return false;
         }
 
         // 2) Skip allowed & nothing answered & validation *on* & no declarations/constraints
@@ -71,7 +73,7 @@ class QtiItemResponseValidator
 
         // 3) Skip *not* allowed & nothing answered & validation *on* & no declarations/constraints
         if (!$allowSkip && $nullOnly && $validateRequired && $noDeclOrConst) {
-            return;
+            return false;
         }
 
         // 4) Skip *not* allowed & nothing answered & validation *on* => error
@@ -84,24 +86,18 @@ class QtiItemResponseValidator
             throw new QtiRunnerEmptyResponsesException();
         }
 
-        // 6) If validation is on, always run the constraint check
-        if ($validateRequired) {
-            $itemSession->checkResponseValidityConstraints($responses);
-            return;
+        if (!$validateRequired) {
+            if ($allowSkip || !$hasConstraints || !$hasOutcomes || !$hasResponses) {
+                return false;
+            }
+
+            $itemSession->getItemSessionControl()->setValidateResponses(true);
         }
 
-        if (!$validateRequired && $allowSkip && $hasConstraints && $hasOutcomes && $hasResponses) {
-            return;
-        }
+        $itemSession->checkResponseValidityConstraints($responses);
 
-        // 7) Force-enable validation when off but item *does* have constraints/outcomes/responses
-        if (!$validateRequired && $hasConstraints && $hasOutcomes && $hasResponses) {
-            $itemSession
-            ->getItemSessionControl()
-            ->setValidateResponses(true);
-
-            $itemSession->checkResponseValidityConstraints($responses);
-        }
+        return $itemSession->getSubmissionMode() === SubmissionMode::INDIVIDUAL
+            && $itemSession->getItemSessionControl()->mustValidateResponses();
     }
 
     private function getResponseValidation(AssessmentTestSession $testSession): bool
