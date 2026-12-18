@@ -51,6 +51,28 @@ or manually updating DI config file `taoQtiTest/ResultTransmissionEventHandler` 
 return new oat\taoQtiTest\models\classes\eventHandler\ResultTransmissionEventHandler\AsynchronousResultTransmissionEventHandler();
 ```
 
+## Enable late submission for timed items
+
+From the TAO installation root, preview changes across all tests.
+
+```bash
+php index.php 'oat\taoQtiTest\scripts\cli\EnableItemLateSubmission' --dry-run
+```
+
+Add `--test-id 'TEST_URI_OR_LOCAL_ID'` to target a single test.
+
+Run live updates during a maintenance window with all other writes to QTI test definitions paused, including
+authoring saves, imports, and scheduled jobs. Run one instance of the command at a time. Remove `--dry-run` to
+apply the updates.
+
+The command enables **Late submission allowed** for test, test-part, section, and item timers with a positive minimum
+or maximum duration. It reports progress, updated timers, the number of item references affected, and any errors.
+Test, test-part, and section timers count all item references within their scope, including nested sections. Each
+reference counts once per test across overlapping timers. Each test is saved only when a checkbox needs to change,
+so the command can be rerun after fixing a reported error.
+
+Republish the updated tests into delivery manually to apply the setting to deliveries.
+
 ## Environment variables
 
 | Var                                                      | Description                                                                                                                                                                                                                                                   |
