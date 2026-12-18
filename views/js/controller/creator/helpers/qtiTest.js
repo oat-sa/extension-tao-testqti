@@ -22,9 +22,10 @@
 define([
     'jquery',
     'lodash',
+    'i18n',
     'taoQtiTest/controller/creator/helpers/validators',
     'taoQtiTest/controller/creator/helpers/rubricBlockAudience'
-], function ($, _, validators, rubricBlockAudience) {
+], function ($, _, __, validators, rubricBlockAudience) {
     'use strict';
 
     /**
@@ -46,8 +47,10 @@ define([
                     delete sectionLikeModel.rubricBlocks;
                 } else {
                     _.forEach(sectionLikeModel.rubricBlocks, function (rubricBlock) {
-                        rubricBlock.view = rubricBlockAudience.getValidView(rubricBlock.view, rubricBlock.views);
-                        rubricBlock.views = [rubricBlock.view];
+                        rubricBlockAudience.syncViews(rubricBlock);
+                        if (rubricBlock.views.length === 0) {
+                            throw new Error(__('Select at least one audience for each rubric block.'));
+                        }
                     });
                 }
             }

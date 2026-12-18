@@ -182,10 +182,12 @@ define([
             }
 
             function getAudienceOptions() {
-                return _.map(rubricBlockAudience.getOptions(), option => ({
+                const options = _.map(rubricBlockAudience.getOptions(), option => ({
                     value: option.value,
                     label: __(option.label)
                 }));
+                const legacyViews = _.difference(rubricModel.views, _.map(options, 'value'));
+                return options.concat(legacyViews.map(value => ({ value, label: value })));
             }
 
             /**
@@ -199,7 +201,8 @@ define([
                 const $feedbackMatchLine = $('.rubric-feedback-match-value', $view);
                 const $feedbackOutcome = $('[name=feedback-outcome]', $view);
                 const $feedbackActivated = $('[name=activated]', $view);
-                const $viewSelect = $('[name=view]', $view);
+                const $viewSelect = $('[name=views]', $view);
+                const $audienceError = $('.rubricblock-audience-error', $view);
 
                 // toggle the feedback panel
                 function changeFeedback(activated) {
@@ -251,6 +254,23 @@ define([
                     minimumResultsForSearch: -1,
                     width: '100%'
                 });
+                const $audienceInput = $viewSelect.select2('container').find('.select2-input');
+                $audienceInput.attr({ 'aria-describedby': $audienceError.attr('id'), 'aria-required': 'true' });
+
+                function updateAudienceError() {
+                    const invalid = !rubricModel.views.length;
+                    $viewSelect.add($audienceInput).attr('aria-invalid', String(invalid));
+                    $audienceError
+                        .toggleClass('feedback-error small', invalid)
+                        .text(invalid ? __('Select at least one audience for each rubric block.') : '');
+                }
+
+                $viewSelect.on('change', () => {
+                    // Older jQuery returns null when the last choice is removed.
+                    rubricBlockAudience.setViews(rubricModel, $viewSelect.val() || []);
+                    updateAudienceError();
+                });
+                updateAudienceError();
 
                 $view.on('change.binder', changeHandler);
                 bindEvent($rubricBlock.parents('.testpart'), 'delete', removePropHandler);
@@ -271,9 +291,8 @@ define([
 
             rubricModel.orderIndex = (rubricModel.index || 0) + 1;
             rubricModel.uid = _.uniqueId('rb');
+            rubricBlockAudience.syncViews(rubricModel);
             rubricModel.audienceOptions = getAudienceOptions();
-            rubricModel.view = rubricBlockAudience.getValidView(rubricModel.view, rubricModel.views);
-            rubricModel.views = [rubricModel.view];
             rubricModel.feedback = {
                 activated: !!qtiElementHelper.lookupElement(rubricModel, 'rubricBlock.div.feedbackBlock', 'content'),
                 outcome: qtiElementHelper.lookupProperty(
