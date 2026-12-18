@@ -2,10 +2,12 @@
 
 namespace oat\taoQtiTest\test\unit\models\classes;
 
+use ArrayIterator;
 use common_exception_InconsistentData;
 use core_kernel_classes_Property as KernelProperty;
 use core_kernel_classes_Resource as KernelResource;
 use DOMDocument;
+use Exception;
 use oat\generis\model\data\Ontology;
 use oat\generis\model\fileReference\FileReferenceSerializer;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -20,6 +22,7 @@ use oat\tao\model\service\ApplicationService;
 use oat\taoQtiTest\models\test\AssessmentTestXmlFactory;
 use oat\taoQtiTest\models\test\Template\DefaultConfigurationRegistry;
 use taoQtiTest_models_classes_QtiTestService as QtiTestService;
+use taoTests_models_classes_TestsService as TestsService;
 use Zend\ServiceManager\ServiceLocatorInterface;
 
 class QtiTestServiceTest extends TestCase
@@ -159,6 +162,36 @@ XML;
             ),
             $this->sut->createContent($test, false, false)
         );
+    }
+
+    public function testExistingDefinitionLookupDoesNotCreateContent(): void
+    {
+        $test = $this->createTestMock('https://example.com', 'label');
+        $this->defaultDirectoryMock->expects(self::never())->method('getDirectory');
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('No QTI test content directory is registered.');
+
+        $this->sut->getExistingQtiTestFile($test);
+    }
+
+    public function testExistingDefinitionLookupFindsLegacyFilesWithoutWritingAnIndex(): void
+    {
+        $test = $this->createTestMock('https://example.com', 'label');
+        $content = $this->createMock(KernelResource::class);
+        $test->method('getOnePropertyValue')->with($this->testContentPropertyMock)->willReturn($content);
+        $directory = $this->createMock(Directory::class);
+        $this->fileReferenceSerializerMock->method('unserialize')->with($content)->willReturn($directory);
+
+        $index = $this->createMock(File::class);
+        $index->method('exists')->willReturn(false);
+        $index->expects(self::never())->method('put');
+        $directory->expects(self::once())->method('getFile')->with(QtiTestService::QTI_TEST_DEFINITION_INDEX)
+            ->willReturn($index);
+
+        $definition = $this->createMock(File::class);
+        $definition->method('getBasename')->willReturn(QtiTestService::TAOQTITEST_FILENAME);
+        $directory->method('getFlyIterator')->willReturn(new ArrayIterator([$definition]));
+        self::assertSame($definition, $this->sut->getExistingQtiTestFile($test));
     }
 
     private function createTemplateDocument(): DOMDocument
@@ -302,12 +335,18 @@ XML;
 
     private function createServiceManagerMock(): ServiceManager
     {
+        $testModel = $this->createMock(KernelResource::class);
+        $testModel->method('getUri')->willReturn(QtiTestService::INSTANCE_TEST_MODEL_QTI);
+        $testsService = $this->createMock(TestsService::class);
+        $testsService->method('getTestModel')->willReturn($testModel);
+
         return $this->getServiceManagerMock([
             ApplicationService::SERVICE_ID => $this->createApplicationServiceMock(),
             FileReferenceSerializer::SERVICE_ID => $this->fileReferenceSerializerMock,
             AssessmentTestXmlFactory::class => $this->xmlFactory,
             DefaultConfigurationRegistry::class => $this->xmlTemplateOptionsRegistry,
             IdentifierGeneratorProxy::class => $this->identifierGeneratorProxy,
+            TestsService::class => $testsService,
         ]);
     }
 

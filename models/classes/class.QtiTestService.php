@@ -1347,6 +1347,11 @@ class taoQtiTest_models_classes_QtiTestService extends TestService
      */
     public function getQtiTestDir(core_kernel_classes_Resource $test, $createTestFile = true)
     {
+        return $this->findQtiTestDir($test) ?? $this->createContent($test, $createTestFile);
+    }
+
+    private function findQtiTestDir(core_kernel_classes_Resource $test): ?Directory
+    {
         $testModel = $this->getServiceLocator()->get(TestService::class)->getTestModel($test);
 
         if ($testModel->getUri() !== self::INSTANCE_TEST_MODEL_QTI) {
@@ -1363,33 +1368,30 @@ class taoQtiTest_models_classes_QtiTestService extends TestService
             return $this->getFileReferenceSerializer()->unserialize($dir);
         }
 
-        return $this->createContent($test, $createTestFile);
+        return null;
     }
 
     protected function searchInTestDirectory(Directory $dir)
     {
-        $iterator = $dir->getFlyIterator(Directory::ITERATOR_RECURSIVE | Directory::ITERATOR_FILE);
-        $files = [];
+        $file = $this->findTestDefinitionInDirectory($dir);
+        $fileName = str_replace($dir->getPrefix() . '/', '', $file->getPrefix());
+        $this->setQtiIndexFile($dir, $fileName);
+        return $file;
+    }
 
+    private function findTestDefinitionInDirectory(Directory $dir): File
+    {
+        $iterator = $dir->getFlyIterator(Directory::ITERATOR_RECURSIVE | Directory::ITERATOR_FILE);
         /**
          * @var File $file
          */
         foreach ($iterator as $file) {
             if ($file->getBasename() === self::TAOQTITEST_FILENAME) {
-                $files[] = $file;
-                break;
+                return $file;
             }
         }
 
-        if (empty($files)) {
-            throw new Exception('No QTI-XML test file found.');
-        }
-
-        $file = current($files);
-        $fileName = str_replace($dir->getPrefix() . '/', '', $file->getPrefix());
-        $this->setQtiIndexFile($dir, $fileName);
-
-        return $file;
+        throw new Exception('No QTI-XML test file found.');
     }
 
     /**
@@ -1402,15 +1404,30 @@ class taoQtiTest_models_classes_QtiTestService extends TestService
      */
     public function getQtiTestFile(core_kernel_classes_Resource $test)
     {
+        return $this->resolveTestDefinitionFile($this->getQtiTestDir($test), true);
+    }
 
-        $dir = $this->getQtiTestDir($test);
+    /**
+     * Resolve the definition of a saved test without creating content or updating its index.
+     */
+    public function getExistingQtiTestFile(core_kernel_classes_Resource $test): File
+    {
+        $dir = $this->findQtiTestDir($test);
+        if ($dir === null) {
+            throw new Exception('No QTI test content directory is registered.');
+        }
 
+        return $this->resolveTestDefinitionFile($dir, false);
+    }
+
+    private function resolveTestDefinitionFile(Directory $dir, bool $initializeIndex): File
+    {
         $file = $this->getQtiDefinitionPath($dir);
-
         if (!empty($file)) {
             return $dir->getFile($file);
         }
-        return $this->searchInTestDirectory($dir);
+
+        return $initializeIndex ? $this->searchInTestDirectory($dir) : $this->findTestDefinitionInDirectory($dir);
     }
 
     /**
