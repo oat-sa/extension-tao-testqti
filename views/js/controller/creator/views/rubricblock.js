@@ -202,6 +202,7 @@ define([
                 const $feedbackOutcome = $('[name=feedback-outcome]', $view);
                 const $feedbackActivated = $('[name=activated]', $view);
                 const $viewSelect = $('[name=views]', $view);
+                const $audienceError = $('.rubricblock-audience-error', $view);
 
                 // toggle the feedback panel
                 function changeFeedback(activated) {
@@ -252,10 +253,24 @@ define([
                 $viewSelect.select2({
                     minimumResultsForSearch: -1,
                     width: '100%'
-                }).on('change', () => {
-                    // Older jQuery returns null when the last choice is removed.
-                    rubricModel.views = $viewSelect.val() || [];
                 });
+                const $audienceInput = $viewSelect.select2('container').find('.select2-input');
+                $audienceInput.attr({ 'aria-describedby': $audienceError.attr('id'), 'aria-required': 'true' });
+
+                function updateAudienceError() {
+                    const invalid = !rubricModel.views.length;
+                    $viewSelect.add($audienceInput).attr('aria-invalid', String(invalid));
+                    $audienceError
+                        .toggleClass('feedback-error small', invalid)
+                        .text(invalid ? __('Select at least one audience for each rubric block.') : '');
+                }
+
+                $viewSelect.on('change', () => {
+                    // Older jQuery returns null when the last choice is removed.
+                    rubricBlockAudience.setViews(rubricModel, $viewSelect.val() || []);
+                    updateAudienceError();
+                });
+                updateAudienceError();
 
                 $view.on('change.binder', changeHandler);
                 bindEvent($rubricBlock.parents('.testpart'), 'delete', removePropHandler);

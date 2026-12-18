@@ -6,14 +6,16 @@
     <!--assessmentTest/testPart/assessmentSection/sectionPart/rubricBlock/views -->
     <div class="grid-row">
         <div class="col-5">
-            <label for="rubricblock-view">{{__ 'Audience'}} <abbr title="{{__ 'Required field'}}">*</abbr></label>
+            <label for="rubricblock-view-{{uid}}">{{__ 'Audience'}} <abbr title="{{__ 'Required field'}}">*</abbr></label>
         </div>
         <div class="col-6">
-            <select id="rubricblock-view" name="views" multiple="multiple" data-bind="views">
+            <select id="rubricblock-view-{{uid}}" name="views" multiple="multiple" data-bind="views"
+                    aria-required="true" aria-describedby="rubricblock-audience-error-{{uid}}">
                 {{#each audienceOptions}}
                 <option value="{{value}}">{{label}}</option>
                 {{/each}}
             </select>
+            <div id="rubricblock-audience-error-{{uid}}" class="rubricblock-audience-error" role="alert"></div>
         </div>
         <div class="col-1 help">
             <span class="icon-help" data-tooltip="~ .tooltip-content" data-tooltip-theme="info"></span>
