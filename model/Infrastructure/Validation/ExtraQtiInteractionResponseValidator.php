@@ -13,7 +13,7 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ * Foundation, Inc., 31 Milk St # 960789 Boston, MA 02196 USA.
  *
  * Copyright (c) 2025 (original work) Open Assessment Technologies SA
  */
@@ -31,14 +31,26 @@ class ExtraQtiInteractionResponseValidator
      */
     private array $validationStrategies;
 
+    /** @var InteractionResponseValidationStrategy[] */
+    private array $constraintGatedStrategies = [];
+
     public function __construct(InteractionResponseValidationStrategy ...$validationStrategies)
     {
         $this->validationStrategies = $validationStrategies;
     }
 
-    public function validate(array $itemData, State $responses): void
+    public function addConstraintGatedStrategy(InteractionResponseValidationStrategy $strategy): void
     {
-        foreach ($this->validationStrategies as $validationStrategy) {
+        $this->constraintGatedStrategies[] = $strategy;
+    }
+
+    public function validate(array $itemData, State $responses, bool $constraintsChecked = false): void
+    {
+        $strategies = $constraintsChecked
+            ? [...$this->constraintGatedStrategies, ...$this->validationStrategies]
+            : $this->validationStrategies;
+
+        foreach ($strategies as $validationStrategy) {
             if (!$validationStrategy->isApplicable($itemData)) {
                 continue;
             }

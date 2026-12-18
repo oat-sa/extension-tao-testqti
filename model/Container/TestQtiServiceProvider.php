@@ -41,6 +41,7 @@ use oat\taoQtiTest\model\Infrastructure\QtiToolsStateRepository;
 use oat\taoQtiTest\model\Infrastructure\QtiTestRepository;
 use oat\taoQtiTest\model\Infrastructure\Validation\ChoiceResponseValidationStrategy;
 use oat\taoQtiTest\model\Infrastructure\Validation\ExtraQtiInteractionResponseValidator;
+use oat\taoQtiTest\model\Infrastructure\Validation\GraphicGapMatchResponseValidationStrategy;
 use oat\taoQtiTest\model\Service\ConcurringSessionService;
 use oat\taoQtiTest\model\Service\ExitTestService;
 use oat\taoQtiTest\model\Service\ListItemsService;
@@ -206,6 +207,10 @@ class TestQtiServiceProvider implements ContainerServiceProviderInterface
             ->public();
 
         $services->set(ChoiceResponseValidationStrategy::class, ChoiceResponseValidationStrategy::class);
+        $services->set(
+            GraphicGapMatchResponseValidationStrategy::class,
+            GraphicGapMatchResponseValidationStrategy::class
+        );
         $services
             ->set(ExtraQtiInteractionResponseValidator::class, ExtraQtiInteractionResponseValidator::class)
             ->public()
@@ -213,7 +218,8 @@ class TestQtiServiceProvider implements ContainerServiceProviderInterface
                 [
                     service(ChoiceResponseValidationStrategy::class)
                 ]
-            );
+            )
+            ->call('addConstraintGatedStrategy', [service(GraphicGapMatchResponseValidationStrategy::class)]);
 
         $services->set(ScaleHandler::class)
             ->args(
