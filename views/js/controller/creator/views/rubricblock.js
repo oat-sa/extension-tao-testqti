@@ -182,10 +182,12 @@ define([
             }
 
             function getAudienceOptions() {
-                return _.map(rubricBlockAudience.getOptions(), option => ({
+                const options = _.map(rubricBlockAudience.getOptions(), option => ({
                     value: option.value,
                     label: __(option.label)
                 }));
+                const legacyViews = _.difference(rubricModel.views, _.map(options, 'value'));
+                return options.concat(legacyViews.map(value => ({ value, label: value })));
             }
 
             /**
@@ -199,7 +201,7 @@ define([
                 const $feedbackMatchLine = $('.rubric-feedback-match-value', $view);
                 const $feedbackOutcome = $('[name=feedback-outcome]', $view);
                 const $feedbackActivated = $('[name=activated]', $view);
-                const $viewSelect = $('[name=view]', $view);
+                const $viewSelect = $('[name=views]', $view);
 
                 // toggle the feedback panel
                 function changeFeedback(activated) {
@@ -250,6 +252,9 @@ define([
                 $viewSelect.select2({
                     minimumResultsForSearch: -1,
                     width: '100%'
+                }).on('change', () => {
+                    // Older jQuery returns null when the last choice is removed.
+                    rubricModel.views = $viewSelect.val() || [];
                 });
 
                 $view.on('change.binder', changeHandler);
@@ -271,9 +276,8 @@ define([
 
             rubricModel.orderIndex = (rubricModel.index || 0) + 1;
             rubricModel.uid = _.uniqueId('rb');
+            rubricBlockAudience.syncViews(rubricModel);
             rubricModel.audienceOptions = getAudienceOptions();
-            rubricModel.view = rubricBlockAudience.getValidView(rubricModel.view, rubricModel.views);
-            rubricModel.views = [rubricModel.view];
             rubricModel.feedback = {
                 activated: !!qtiElementHelper.lookupElement(rubricModel, 'rubricBlock.div.feedbackBlock', 'content'),
                 outcome: qtiElementHelper.lookupProperty(

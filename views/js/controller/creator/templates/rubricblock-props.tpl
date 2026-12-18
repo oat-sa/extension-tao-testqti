@@ -3,13 +3,13 @@
 
     <h3>{{__ 'Rubric Block'}}: {{orderIndex}}</h3>
 
-    <!--assessmentTest/testPart/assessmentSection/sectionPart/rubricBlock/view -->
+    <!--assessmentTest/testPart/assessmentSection/sectionPart/rubricBlock/views -->
     <div class="grid-row">
         <div class="col-5">
             <label for="rubricblock-view">{{__ 'Audience'}} <abbr title="{{__ 'Required field'}}">*</abbr></label>
         </div>
         <div class="col-6">
-            <select id="rubricblock-view" name="view" data-bind="view">
+            <select id="rubricblock-view" name="views" multiple="multiple" data-bind="views">
                 {{#each audienceOptions}}
                 <option value="{{value}}">{{label}}</option>
                 {{/each}}

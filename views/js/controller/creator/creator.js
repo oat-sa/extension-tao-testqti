@@ -238,11 +238,8 @@ define([
                             //ensure the qti-type is present
                             qtiTestHelper.addMissingQtiType(model);
 
-                            //apply consolidation rules
-                            qtiTestHelper.consolidateModel(model);
-
-                            //validate the model
                             try {
+                                qtiTestHelper.consolidateModel(model);
                                 validators.validateModel(model);
                             } catch (err) {
                                 $saver.attr('disabled', false).removeClass('disabled');

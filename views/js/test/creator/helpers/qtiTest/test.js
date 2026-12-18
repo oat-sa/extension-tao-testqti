@@ -202,12 +202,50 @@ define([
         assert.deepEqual(
             model.testParts[0].assessmentSections[0].rubricBlocks[0].views,
             ['tutor'],
-            'Legacy views is normalized to a single-value array'
+            'The existing audience list is retained'
         );
         assert.equal(
             model.testParts[0].assessmentSections[0].rubricBlocks[1].view,
             'candidate',
             'Unsupported view falls back to default'
+        );
+    });
+
+    QUnit.test('preserve all selected audiences at section and subsection level', function (assert) {
+        const sectionRubric = {
+            content: [{ 'qti-type': 'p', content: [] }],
+            views: ['scorer', 'candidate']
+        };
+        const subsectionRubric = {
+            content: [{ 'qti-type': 'p', content: [] }],
+            view: 'candidate',
+            views: ['candidate', 'scorer']
+        };
+        const model = {
+            title: 'Edited test title',
+            testParts: [{
+                assessmentSections: [{
+                    rubricBlocks: [sectionRubric],
+                    sectionParts: [{ rubricBlocks: [subsectionRubric] }]
+                }]
+            }]
+        };
+
+        qtiTestHelper.consolidateModel(model);
+        assert.deepEqual(sectionRubric.views, ['scorer', 'candidate']);
+        assert.strictEqual(sectionRubric.view, 'scorer');
+        assert.deepEqual(subsectionRubric.views, ['candidate', 'scorer']);
+
+        subsectionRubric.views = ['scorer', 'proctor'];
+        qtiTestHelper.consolidateModel(model);
+        assert.deepEqual(subsectionRubric.views, ['scorer', 'proctor']);
+        assert.strictEqual(subsectionRubric.view, 'scorer', 'The compatibility value follows the selection');
+
+        subsectionRubric.views = [];
+        assert.throws(
+            () => qtiTestHelper.consolidateModel(model),
+            /Select at least one audience/,
+            'Clearing the last audience does not default to Candidate on Save'
         );
     });
 

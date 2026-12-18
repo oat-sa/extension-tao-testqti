@@ -39,12 +39,15 @@ define(['lodash'], function (_) {
             return options[0].value;
         },
 
-        getValidView(view, legacyViews) {
-            const allowedValues = options.map(option => option.value);
-            const legacyValue = _.isArray(legacyViews) && legacyViews.length > 0 ? legacyViews[0] : null;
-            const candidateValue = typeof view === 'string' && view.length > 0 ? view : legacyValue;
+        syncViews(rubricBlock) {
+            if (!_.isArray(rubricBlock.views)) {
+                rubricBlock.views = [this.getValidView(rubricBlock.view)];
+            }
+            rubricBlock.view = rubricBlock.views[0];
+        },
 
-            return _.includes(allowedValues, candidateValue) ? candidateValue : this.getDefaultView();
+        getValidView(view) {
+            return options.some(option => option.value === view) ? view : this.getDefaultView();
         }
     };
 });
