@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-10 15:04\n"
+"PO-Revision-Date: 2026-12-22 10:29\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: nl_BE\n"
@@ -1718,6 +1718,12 @@ msgstr ""
 msgid "The section title."
 msgstr ""
 
+msgid "The selected item destination class does not exist."
+msgstr ""
+
+msgid "The selected item destination is not a valid item class."
+msgstr ""
+
 msgid "The submission mode determines when the candidate's responses are submitted for response processing. A testPart in individual mode requires the candidate to submit their responses on an item-by-item basis. In simultaneous mode the candidate's responses are all submitted together at the end of the testPart."
 msgstr ""
 
@@ -2027,6 +2033,9 @@ msgid "You are encountering a prolonged connectivity loss. "
 msgstr ""
 
 msgid "You can magnify the content by up to 200%. Check your browser settings to find out how to do it."
+msgstr ""
+
+msgid "You do not have permission to import items into the selected item class."
 msgstr ""
 
 msgid "You flagged %s item(s) that you can review now"
