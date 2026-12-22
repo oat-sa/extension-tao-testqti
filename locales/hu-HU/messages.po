@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-10 15:04\n"
+"PO-Revision-Date: 2026-12-22 10:29\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: hu\n"
@@ -1719,6 +1719,12 @@ msgstr "A teljes teszt pontszámát feldolgozza a rendszer. Kiszámítja az öss
 msgid "The section title."
 msgstr "A szakasz címe."
 
+msgid "The selected item destination class does not exist."
+msgstr "A kiválasztott elemcélosztály nem létezik."
+
+msgid "The selected item destination is not a valid item class."
+msgstr "A kiválasztott célhely nem érvényes elemosztály."
+
 msgid "The submission mode determines when the candidate's responses are submitted for response processing. A testPart in individual mode requires the candidate to submit their responses on an item-by-item basis. In simultaneous mode the candidate's responses are all submitted together at the end of the testPart."
 msgstr "A beküldési mód határozza meg, hogy a jelölt válaszai mikor kerülnek beküldésre válaszfeldolgozásra. Egyéni módban a testPart megköveteli a jelölttől, hogy tételesen küldje be válaszait. Egyidejű módban a jelölt válaszai a testPart végén, együttesen kerülnek beküldésre."
 
@@ -2030,6 +2036,9 @@ msgstr "Hosszan tartó kapcsolatkiesést tapasztal. "
 
 msgid "You can magnify the content by up to 200%. Check your browser settings to find out how to do it."
 msgstr "A tartalmat akár 200%-kal is nagyíthatod. Ellenőrizd a böngésző beállításait, hogy megtudd, hogyan teheted meg."
+
+msgid "You do not have permission to import items into the selected item class."
+msgstr "Nincs jogosultsága elemek importálására a kiválasztott elemosztályba."
 
 msgid "You flagged %s item(s) that you can review now"
 msgstr "%s elemet jelöltél meg, amelyeket most áttekinthetsz"
