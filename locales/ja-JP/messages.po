@@ -1719,12 +1719,6 @@ msgstr "テスト全体での採点結果処理が行われます。すべての
 msgid "The section title."
 msgstr "セクション名"
 
-msgid "The selected item destination class does not exist."
-msgstr "選択したインポート先のクラスが存在しません。"
-
-msgid "The selected item destination is not a valid item class."
-msgstr "選択したインポート先は、アイテムのクラスではありません。"
-
 msgid "The submission mode determines when the candidate's responses are submitted for response processing. A testPart in individual mode requires the candidate to submit their responses on an item-by-item basis. In simultaneous mode the candidate's responses are all submitted together at the end of the testPart."
 msgstr "受験者の解答がどのようなタイミングで送信されるかを設定します。「個別」送信モードのテストパートでは、受験者はアイテムごとに解答を提出する必要があります。「同時」送信モードでは、受験者の解答はテストパートの最後にまとめて送信されます。"
 
@@ -2035,9 +2029,6 @@ msgstr "長時間の接続障害が発生しています"
 
 msgid "You can magnify the content by up to 200%. Check your browser settings to find out how to do it."
 msgstr "最大200%まで拡大表示することができます。方法はブラウザの設定をご確認ください。"
-
-msgid "You do not have permission to import items into the selected item class."
-msgstr "インポート先のクラスにアイテムをインポートする権限がありません。"
 
 msgid "You flagged %s item(s) that you can review now"
 msgstr "マークしたアイテム%sを確認できます"
