@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-10 15:04\n"
+"PO-Revision-Date: 2026-12-22 10:29\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: sk\n"
@@ -1719,6 +1719,12 @@ msgstr "Skóre sa vypočíta za celý test. Vypočíta sa súčet všetkých vý
 msgid "The section title."
 msgstr "Názov sekcie."
 
+msgid "The selected item destination class does not exist."
+msgstr "Vybraná cieľová trieda položky neexistuje."
+
+msgid "The selected item destination is not a valid item class."
+msgstr "Vybraná položka nie je platnou triedou položiek."
+
 msgid "The submission mode determines when the candidate's responses are submitted for response processing. A testPart in individual mode requires the candidate to submit their responses on an item-by-item basis. In simultaneous mode the candidate's responses are all submitted together at the end of the testPart."
 msgstr "Režim odosielania určuje, kedy sa odpovede účastníka testu odosielajú na spracovanie. V individuálnom režime musí účastník testu odosielať svoje odpovede po jednotlivých úlohách. V simultánnom režime sa všetky odpovede účastníka testu odosielajú naraz na konci testovej Časti."
 
@@ -2030,6 +2036,9 @@ msgstr "Dochádza k dlhodobému výpadku pripojenia. "
 
 msgid "You can magnify the content by up to 200%. Check your browser settings to find out how to do it."
 msgstr "Obsah môžete zväčšiť až o 200 %. Skontrolujte nastavenia prehliadača a zistite, ako to urobiť."
+
+msgid "You do not have permission to import items into the selected item class."
+msgstr "Nemáte povolenie na importovanie položiek do vybranej triedy položiek."
 
 msgid "You flagged %s item(s) that you can review now"
 msgstr "Označili ste %s položiek, ktoré môžete teraz skontrolovať"
