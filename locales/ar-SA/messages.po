@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-10 15:05\n"
+"PO-Revision-Date: 2026-12-22 10:28\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: ar\n"
@@ -1719,6 +1719,12 @@ msgstr "ستتم معالجة النتيجة للرائز بأكمله. سيتم
 msgid "The section title."
 msgstr "عنوان القسم."
 
+msgid "The selected item destination class does not exist."
+msgstr "فئة وجهة العنصر المحدد غير موجودة."
+
+msgid "The selected item destination is not a valid item class."
+msgstr "وجهة العنصر المحدد ليست فئة عنصر صالحة."
+
 msgid "The submission mode determines when the candidate's responses are submitted for response processing. A testPart in individual mode requires the candidate to submit their responses on an item-by-item basis. In simultaneous mode the candidate's responses are all submitted together at the end of the testPart."
 msgstr "يحدد وضع الإرسال وقت إرسال أجوبة المرشح لمعالجتها. يتطلب قسم من الرائز في الوضع الفردي من المرشح إرسال أجوبته على أساس كل بند على حدة. في الوضع المتزامن ، يتم تقديم جميع أجوبة المرشح معًا في نهايةقسم من الرائز.."
 
@@ -2030,6 +2036,9 @@ msgstr "أنت تواجه فقدان اتصال مباشر"
 
 msgid "You can magnify the content by up to 200%. Check your browser settings to find out how to do it."
 msgstr "يمكنك تكبير المحتوى بنسبة تصل إلى %200. تحقق من إعدادات المتصفح الخاص بك لمعرفة كيفية القيام بذلك."
+
+msgid "You do not have permission to import items into the selected item class."
+msgstr "ليس لديك الصلاحيّات الكافية لاستيراد العناصر إلى فئة العناصر المحددة."
 
 msgid "You flagged %s item(s) that you can review now"
 msgstr "لقد قمت بوضع علامة على %s عنصر (عناصر) يمكنك مراجعتها الآن"
