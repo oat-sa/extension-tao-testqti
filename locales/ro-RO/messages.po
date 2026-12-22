@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-10 15:03\n"
+"PO-Revision-Date: 2026-12-22 10:28\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: ro\n"
@@ -1719,6 +1719,12 @@ msgstr "Scorul va fi procesat pentru întregul test. O sumă a tuturor rezultate
 msgid "The section title."
 msgstr "Titlul secţiunii."
 
+msgid "The selected item destination class does not exist."
+msgstr "Clasa de destinație a produsului selectat nu există."
+
+msgid "The selected item destination is not a valid item class."
+msgstr "Destinaţia produsului selectat nu este o clasă validă de articole."
+
 msgid "The submission mode determines when the candidate's responses are submitted for response processing. A testPart in individual mode requires the candidate to submit their responses on an item-by-item basis. In simultaneous mode the candidate's responses are all submitted together at the end of the testPart."
 msgstr "Modul de depunere determină momentul în care răspunsurile candidatului sunt prezentate pentru procesarea răspunsului. O piesă de încercare în mod individual necesită ca candidatul să își prezinte răspunsurile în funcție de fiecare element. În modul simultan, răspunsurile candidatului sunt prezentate împreună la sfârșitul testPart."
 
@@ -2030,6 +2036,9 @@ msgstr "Te confrunți cu o pierdere de conectivitate prelungită. "
 
 msgid "You can magnify the content by up to 200%. Check your browser settings to find out how to do it."
 msgstr "Poți mări conținutul cu până la 200%. Verifică setările browser-ului pentru a afla cum să îl facă."
+
+msgid "You do not have permission to import items into the selected item class."
+msgstr "Nu aveţi permisiunea de a importa articole în clasa de articole selectate."
 
 msgid "You flagged %s item(s) that you can review now"
 msgstr "Ai marcat %s articol(e) pe care le poți revizui acum"
