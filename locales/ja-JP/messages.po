@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-12-22 10:29\n"
+"PO-Revision-Date: 2026-12-22 10:33\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: ja\n"
@@ -1720,10 +1720,10 @@ msgid "The section title."
 msgstr "セクション名"
 
 msgid "The selected item destination class does not exist."
-msgstr "選択した項目の宛先クラスは存在しません。"
+msgstr "選択したインポート先のクラスが存在しません。"
 
 msgid "The selected item destination is not a valid item class."
-msgstr "選択した項目先は有効な項目クラスではありません。"
+msgstr "選択したインポート先は、アイテムのクラスではありません。"
 
 msgid "The submission mode determines when the candidate's responses are submitted for response processing. A testPart in individual mode requires the candidate to submit their responses on an item-by-item basis. In simultaneous mode the candidate's responses are all submitted together at the end of the testPart."
 msgstr "受験者の解答がどのようなタイミングで送信されるかを設定します。「個別」送信モードのテストパートでは、受験者はアイテムごとに解答を提出する必要があります。「同時」送信モードでは、受験者の解答はテストパートの最後にまとめて送信されます。"
@@ -2037,7 +2037,7 @@ msgid "You can magnify the content by up to 200%. Check your browser settings to
 msgstr "最大200%まで拡大表示することができます。方法はブラウザの設定をご確認ください。"
 
 msgid "You do not have permission to import items into the selected item class."
-msgstr "選択した項目クラスに項目をインポートする権限がありません。"
+msgstr "インポート先のクラスにアイテムをインポートする権限がありません。"
 
 msgid "You flagged %s item(s) that you can review now"
 msgstr "マークしたアイテム%sを確認できます"
