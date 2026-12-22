@@ -13,7 +13,7 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+ * Foundation, Inc., 31 Milk St # 960789 Boston, MA 02196 USA.
  *
  * Copyright (c) 2021-2025 (original work) Open Assessment Technologies SA;
  */
@@ -138,10 +138,11 @@ class QtiItemResponseRepository implements ItemResponseRepositoryInterface
             && $this->featureFlagChecker->isEnabled('FEATURE_FLAG_RESPONSE_VALIDATOR')
         ) {
             try {
-                $this->itemResponseValidator->validate($testSession, $responses);
+                $constraintsChecked = $this->itemResponseValidator->validate($testSession, $responses);
                 $this->extraQtiInteractionResponseValidator->validate(
                     $this->runnerService->getItemData($serviceContext, $itemDefinition),
-                    $responses
+                    $responses,
+                    $constraintsChecked
                 );
             } catch (AssessmentItemSessionException | QtiRunnerInvalidResponsesException $e) {
                 throw new QtiRunnerInvalidResponsesException($e->getMessage());
