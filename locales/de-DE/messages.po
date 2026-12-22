@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-10 15:04\n"
+"PO-Revision-Date: 2026-12-22 10:28\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: de\n"
@@ -1719,6 +1719,12 @@ msgstr "Die Punktzahl wird für den gesamten Test verarbeitet. Eine Summe aller 
 msgid "The section title."
 msgstr "Der Abschnittstitel"
 
+msgid "The selected item destination class does not exist."
+msgstr "Die ausgewählte Zielklasse existiert nicht."
+
+msgid "The selected item destination is not a valid item class."
+msgstr "Das ausgewählte Objektziel ist keine gültige Objektklasse."
+
 msgid "The submission mode determines when the candidate's responses are submitted for response processing. A testPart in individual mode requires the candidate to submit their responses on an item-by-item basis. In simultaneous mode the candidate's responses are all submitted together at the end of the testPart."
 msgstr "Der Eingabemodus bestimmt wann die Antworten des Kandidaten verarbeitet werden. Beim Test Teil im individuellen Modus ist es notwendig das der Kandidat seine Antworten auf Element-nach-Element Basis abgibt. Im Simultanmodus werden alle Antworten am Ende des Test Teil zusammen eingereicht."
 
@@ -2030,6 +2036,9 @@ msgstr "Die Verbindung ist seit längerer Zeit unterbrochen. Klicken Sie, um neu
 
 msgid "You can magnify the content by up to 200%. Check your browser settings to find out how to do it."
 msgstr "Sie können den Inhalt um bis zu 200% vergrößern. Überprüfen Sie die Einstellungen Ihres Browsers, um herauszufinden, wie Sie es machen."
+
+msgid "You do not have permission to import items into the selected item class."
+msgstr "Ihnen fehlt die Berechtigung, Elemente in die ausgewählte Itemklasse zu importieren."
 
 msgid "You flagged %s item(s) that you can review now"
 msgstr "Sie haben %s Artikel(e) markiert, die Sie jetzt überprüfen können"
