@@ -1365,6 +1365,9 @@ msgstr ""
 msgid "Select a blueprint"
 msgstr ""
 
+msgid "Select at least one audience for each rubric block."
+msgstr ""
+
 msgid "Select if you want the outcome declaration to be processed by an external system or human scorer. This is typically the case for items asking candidates to write an essay."
 msgstr ""
 

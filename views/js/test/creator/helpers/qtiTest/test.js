@@ -21,8 +21,9 @@
 define([
 
     'taoQtiTest/controller/creator/helpers/qtiTest',
+    'taoQtiTest/controller/creator/helpers/rubricBlockAudience',
     'json!taoQtiTest/test/creator/helpers/qtiTest/sample.json'
-], function(qtiTestHelper, sampleModel) {
+], function(qtiTestHelper, rubricBlockAudience, sampleModel) {
     'use strict';
 
     QUnit.module('API');
@@ -202,13 +203,71 @@ define([
         assert.deepEqual(
             model.testParts[0].assessmentSections[0].rubricBlocks[0].views,
             ['tutor'],
-            'Legacy views is normalized to a single-value array'
+            'The existing audience list is retained'
         );
         assert.equal(
             model.testParts[0].assessmentSections[0].rubricBlocks[1].view,
             'candidate',
             'Unsupported view falls back to default'
         );
+    });
+
+    QUnit.test('preserve all selected audiences at section and subsection level', function (assert) {
+        const sectionRubric = {
+            content: [{ 'qti-type': 'p', content: [] }],
+            views: ['scorer', 'candidate']
+        };
+        const subsectionRubric = {
+            content: [{ 'qti-type': 'p', content: [] }],
+            view: 'candidate',
+            views: ['candidate', 'scorer']
+        };
+        const model = {
+            title: 'Edited test title',
+            testParts: [{
+                assessmentSections: [{
+                    rubricBlocks: [sectionRubric],
+                    sectionParts: [{ rubricBlocks: [subsectionRubric] }]
+                }]
+            }]
+        };
+
+        qtiTestHelper.consolidateModel(model);
+        assert.deepEqual(sectionRubric.views, ['scorer', 'candidate']);
+        assert.strictEqual(sectionRubric.view, 'scorer');
+        assert.deepEqual(subsectionRubric.views, ['candidate', 'scorer']);
+
+        subsectionRubric.views = ['scorer', 'proctor'];
+        qtiTestHelper.consolidateModel(model);
+        assert.deepEqual(subsectionRubric.views, ['scorer', 'proctor']);
+        assert.strictEqual(subsectionRubric.view, 'scorer', 'The compatibility value follows the selection');
+
+        rubricBlockAudience.setViews(subsectionRubric, []);
+        assert.throws(
+            () => qtiTestHelper.consolidateModel(model),
+            /Select at least one audience/,
+            'Clearing the last audience does not default to Candidate on Save'
+        );
+
+        rubricBlockAudience.setViews(subsectionRubric, ['proctor']);
+        qtiTestHelper.consolidateModel(model);
+        assert.deepEqual(subsectionRubric.views, ['proctor'], 'Save accepts a replacement audience');
+    });
+
+    QUnit.test('default an unconfigured audience without opening rubric properties', function (assert) {
+        const content = [{ 'qti-type': 'p', content: [] }];
+        const rubricBlocks = [
+            { content },
+            { content, views: [] },
+            { content, views: [], view: 'scorer' }
+        ];
+        const model = {
+            testParts: [{ assessmentSections: [{ rubricBlocks }] }]
+        };
+
+        qtiTestHelper.consolidateModel(model);
+        assert.deepEqual(rubricBlocks.map(rubric => rubric.views), [['candidate'], ['candidate'], ['scorer']]);
+        assert.deepEqual(rubricBlocks.map(rubric => rubric.view), ['candidate', 'candidate', 'scorer']);
     });
 
 });

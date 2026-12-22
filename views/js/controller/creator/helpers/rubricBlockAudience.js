@@ -16,7 +16,7 @@
  * Copyright (c) 2026 (original work) Open Assessment Technologies SA (under the project TAO-PRODUCT);
  */
 
-define(['lodash'], function (_) {
+define(function () {
     'use strict';
 
     const rubricBlockViewOptions = [
@@ -28,23 +28,37 @@ define(['lodash'], function (_) {
         { value: 'tutor', label: 'Tutor' }
     ];
 
-    let options = rubricBlockViewOptions.slice();
+    // Track explicit clears for this editing session without adding fields to the saved model.
+    const clearedSelections = new WeakSet();
 
     return {
         getOptions() {
-            return options.slice();
+            return rubricBlockViewOptions.slice();
         },
 
         getDefaultView() {
-            return options[0].value;
+            return rubricBlockViewOptions[0].value;
         },
 
-        getValidView(view, legacyViews) {
-            const allowedValues = options.map(option => option.value);
-            const legacyValue = _.isArray(legacyViews) && legacyViews.length > 0 ? legacyViews[0] : null;
-            const candidateValue = typeof view === 'string' && view.length > 0 ? view : legacyValue;
+        syncViews(rubricBlock) {
+            if ((!Array.isArray(rubricBlock.views) || !rubricBlock.views.length) && !clearedSelections.has(rubricBlock)) {
+                rubricBlock.views = [this.getValidView(rubricBlock.view)];
+            }
+            rubricBlock.view = rubricBlock.views[0];
+        },
 
-            return _.includes(allowedValues, candidateValue) ? candidateValue : this.getDefaultView();
+        setViews(rubricBlock, views) {
+            rubricBlock.views = views;
+            if (views.length) {
+                clearedSelections.delete(rubricBlock);
+            } else {
+                clearedSelections.add(rubricBlock);
+            }
+            this.syncViews(rubricBlock);
+        },
+
+        getValidView(view) {
+            return rubricBlockViewOptions.some(option => option.value === view) ? view : this.getDefaultView();
         }
     };
 });
